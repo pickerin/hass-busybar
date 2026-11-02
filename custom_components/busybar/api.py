@@ -84,6 +84,9 @@ class BusyBarApi:
     async def status_device(self) -> dict[str, Any]:
         return await self._request("GET", "/api/status/device")
 
+    async def status_power(self) -> dict[str, Any]:
+        return await self._request("GET", "/api/status/power")
+
     async def name(self) -> dict[str, Any]:
         return await self._request("GET", "/api/name")
 

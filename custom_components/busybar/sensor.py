@@ -4,8 +4,15 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
+from homeassistant.const import PERCENTAGE, UnitOfElectricCurrent, UnitOfElectricPotential
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -24,8 +31,63 @@ async def async_setup_entry(
         [
             BusyStatusSensor(coordinator, uid),
             ModeSliderSensor(coordinator, uid, entry.entry_id),
+            *(PowerSensor(coordinator, uid, desc) for desc in POWER_SENSORS),
         ]
     )
+
+
+POWER_SENSORS: tuple[SensorEntityDescription, ...] = (
+    SensorEntityDescription(
+        key="battery_charge",
+        translation_key="battery",
+        device_class=SensorDeviceClass.BATTERY,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=PERCENTAGE,
+    ),
+    SensorEntityDescription(
+        key="state",
+        translation_key="power_state",
+        device_class=SensorDeviceClass.ENUM,
+        options=["discharging", "charging", "charged"],
+    ),
+    SensorEntityDescription(
+        key="battery_voltage",
+        translation_key="battery_voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfElectricPotential.MILLIVOLT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorEntityDescription(
+        key="battery_current",
+        translation_key="battery_current",
+        device_class=SensorDeviceClass.CURRENT,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.MILLIAMPERE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorEntityDescription(
+        key="usb_voltage",
+        translation_key="usb_voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfElectricPotential.MILLIVOLT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+)
+
+
+class PowerSensor(BusyBarEntity, SensorEntity):
+    """One field of /api/status/power."""
+
+    def __init__(self, coordinator, unique_id: str, desc: SensorEntityDescription) -> None:
+        super().__init__(coordinator, unique_id)
+        self.entity_description = desc
+        self._attr_unique_id = f"{unique_id}_{desc.key}"
+
+    @property
+    def native_value(self) -> Any:
+        return self.coordinator.data.get("power", {}).get(self.entity_description.key)
 
 
 class BusyStatusSensor(BusyBarEntity, SensorEntity):

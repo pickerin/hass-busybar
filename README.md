@@ -17,6 +17,7 @@ Local-only Home Assistant integration for the [BUSY Bar](https://busy.app/) by F
 - **Button entities** — press the top button, OK, Back, or scroll the wheel up/down from HA (same firmware path as a real press)
 - **State stream diagnostic** — shows whether the real-time WebSocket connection is up
 - **Busy status sensor** — `idle` / `busy` / `timer` / `interval`, with time-left and pause attributes
+- **Battery and power sensors** — battery percentage and power state (`charging` / `discharging` / `charged`), plus diagnostic battery voltage, battery current, and USB supply voltage for chasing charging problems
 - **Physical controls fire events** — the big top button, OK/BACK, the 5-position mode slider, and the scroll wheel all fire `busybar_event` on the HA event bus in real time (via the Bar's WebSocket state stream), so you can program them to do anything
 - **Live state push** — flip busy on the device and the HA switch updates instantly
 - **Brightness** and **volume** controls

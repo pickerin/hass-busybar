@@ -18,7 +18,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class BusyBarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Polls busy snapshot, brightness, and volume."""
+    """Polls busy snapshot, brightness, volume, and power status."""
 
     def __init__(self, hass: HomeAssistant, api: BusyBarApi) -> None:
         super().__init__(
@@ -32,15 +32,22 @@ class BusyBarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
-            snapshot, brightness, volume, profile_busy, profile_custom, themes = (
-                await asyncio.gather(
-                    self.api.busy_snapshot(),
-                    self.api.brightness(),
-                    self.api.volume(),
-                    self.api.busy_profile("busy"),
-                    self.api.busy_profile("custom"),
-                    self.api.themes(),
-                )
+            (
+                snapshot,
+                brightness,
+                volume,
+                profile_busy,
+                profile_custom,
+                themes,
+                power,
+            ) = await asyncio.gather(
+                self.api.busy_snapshot(),
+                self.api.brightness(),
+                self.api.volume(),
+                self.api.busy_profile("busy"),
+                self.api.busy_profile("custom"),
+                self.api.themes(),
+                self.api.status_power(),
             )
         except BusyBarAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
@@ -53,4 +60,5 @@ class BusyBarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "profile_busy": profile_busy,
             "profile_custom": profile_custom,
             "themes": themes,
+            "power": power,
         }

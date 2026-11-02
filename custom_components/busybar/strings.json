@@ -51,6 +51,26 @@
           "apps": "Apps",
           "settings": "Settings"
         }
+      },
+      "battery": {
+        "name": "Battery"
+      },
+      "power_state": {
+        "name": "Power state",
+        "state": {
+          "discharging": "Discharging",
+          "charging": "Charging",
+          "charged": "Charged"
+        }
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "battery_current": {
+        "name": "Battery current"
+      },
+      "usb_voltage": {
+        "name": "USB voltage"
       }
     },
     "switch": {
