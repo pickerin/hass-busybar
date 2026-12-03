@@ -4,6 +4,10 @@
 
 Local-only Home Assistant integration for the [BUSY Bar](https://busy.app/) by Flipper Devices. Talks directly to the Bar's open HTTP API over your LAN — no cloud, no account.
 
+> **Deprecation notice.** Home Assistant 2026.12 ships an official [BUSY Bar integration](https://www.home-assistant.io/integrations/busybar) in Core (battery, power and Wi-Fi sensors, key-press buttons), and the vendor maintains a full-featured HACS integration, [busy-app/busy-hacs](https://github.com/busy-app/busy-hacs), with sessions, screens, events, notifications and firmware updates. This project will be deprecated in favour of those two. It stays in maintenance mode for existing users: bug fixes only, no new features. New users should start with the Core integration plus `busy-hacs`.
+>
+> This integration uses the same `busybar` domain as Core, so it replaces the Core one while it is installed. To move to Core, remove this integration (HACS → BUSY Bar → Remove, then restart) before adding the Core one. Entity IDs will change, so automations need re-pointing. The Core integration needs Bar firmware with the access-token API; update the Bar first if it is on an older build.
+
 ## Features
 
 - **Auto-discovery** via mDNS (`_busybar._tcp`), or add by IP

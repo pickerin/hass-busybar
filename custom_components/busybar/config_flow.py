@@ -119,6 +119,11 @@ class BusyBarConfigFlow(ConfigFlow, domain=DOMAIN):
         self, discovery_info: ZeroconfServiceInfo
     ) -> ConfigFlowResult:
         host = discovery_info.host
+        # Core 2026.12 also routes busybar-*._http._tcp to this domain; a Bar
+        # that needs a key would otherwise land on the manual form every restart.
+        for entry in self._async_current_entries(include_ignore=False):
+            if entry.data.get(CONF_HOST) == host:
+                return self.async_abort(reason="already_configured")
         self._discovered_host = host
         self._discovered_name = discovery_info.name.split(".")[0]
         try:
