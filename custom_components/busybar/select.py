@@ -8,7 +8,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
-from .entity import BusyBarEntity
+from .entity import BusyBarEntity, ModeData, async_restore_mode
 from .ws import signal_input
 
 
@@ -81,11 +81,15 @@ class ModeSelect(BusyBarEntity, SelectEntity, RestoreEntity):
         self._attr_current_option = None
         self._attr_unique_id = f"{unique_id}_mode"
 
+    @property
+    def extra_restore_state_data(self) -> ModeData:
+        return ModeData(self._attr_current_option)
+
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        last = await self.async_get_last_state()
-        if last and last.state in self._attr_options:
-            self._attr_current_option = last.state
+        mode = await async_restore_mode(self)
+        if mode in self._attr_options:
+            self._attr_current_option = mode
         self.async_on_remove(
             async_dispatcher_connect(
                 self.hass, signal_input(self._entry_id), self._handle_input
